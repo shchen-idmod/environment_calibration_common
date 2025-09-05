@@ -3,41 +3,52 @@
 import argparse
 import numpy as np
 import os
+from pathlib import Path
 from functools import \
-    partial 
+    partial
+
+import pandas as pd
 from idmtools.builders import SimulationBuilder
+from idmtools.core import ItemType
 from idmtools.core.platform_factory import Platform
 from idmtools.entities.experiment import Experiment
 from emodpy.emod_task import EMODTask
 import sys
+
+from run_ssmt_analyzers import run_analyzers
+from translate_parameters import get_initial_samples, translate_parameters
 # from within environment_calibration_common submodule
 from helpers import set_param_fn, update_sim_random_seed, build_demog, set_simulation_scenario_for_characteristic_site, \
     set_simulation_scenario_for_matched_site, get_comps_id_filename, add_outputs, add_calib_param_func,extract_climate,\
     generate_demographics
-from utils_slurm import submit_scheduled_analyzer
-# from source 'simulations' directory
-sys.path.append("../simulations")
-import manifest as manifest
+
+REPO_ROOT = Path(__file__).resolve().parent
+# go up one level to github directory
+sim_dir = REPO_ROOT.parent / "environment_calibration"/"simulations"
+sys.path.append(str(sim_dir))
+import manifest
 
 def submit_sim(site=None, nSims=1, characteristic=False, priority=manifest.priority, my_manifest=manifest,
-               not_use_singularity=False, X=None):
+               not_use_singularity=False, X=None, iter_n=None):
     """
     This function is designed to be a parameterized version of the sequence of things we do 
     every time we run an emod experiment. 
     """
     # Create a platform
     # Show how to dynamically set priority and node_group
-    platform = Platform("SLURM_LOCAL", job_directory=manifest.job_directory, partition='b1139', time='6:00:00',
-                            account='b1139', modules=['singularity'], max_running_jobs=250, mem=2500)
+    # platform = Platform("SLURM_LOCAL", job_directory=manifest.job_directory, partition='b1139', time='6:00:00',
+    #                         account='b1139', modules=['singularity'], max_running_jobs=250, mem=2500)
+    platform = Platform(manifest.platform_name, priority=priority, node_group=manifest.node_group)
     
-    experiment = create_exp(characteristic, nSims, site, my_manifest, not_use_singularity,platform, X)
+    experiment = create_exp(characteristic, nSims, site, my_manifest, not_use_singularity,platform, X, iter_n)
 
     # The last step is to call run() on the ExperimentManager to run the simulations.
-    experiment.run(wait_until_done=False, platform=platform)
-
+    # experiment.run(wait_until_done=True, platform=platform)
+    #experiment = platform.get_item("71b57bc4-f188-f011-9f19-b88303912b51", ItemType.EXPERIMENT)   #calculon
+    experiment = platform.get_item("9d901574-818a-f011-9313-f0921c167864", ItemType.EXPERIMENT)  # slurmstage
     # Additional step to schedule analyzer to run after simulation finished running
-    submit_scheduled_analyzer(experiment, platform, site, analyzer_script='../environment_calibration_common/run_analyzers.py', mem=60000) #, mem=10000)
-
+    #submit_scheduled_analyzer(experiment, platform, site, analyzer_script='../environment_calibration_common/run_analyzers.py', mem=60000) #, mem=10000)
+    run_analyzers(platform, site,experiment.id)
     # Save experiment id to file
     comps_id_file = get_comps_id_filename(site=site)
     with open(comps_id_file, "w") as fd:
@@ -58,16 +69,16 @@ def add_calib_params(task, param, value, ptype):
         
     return {param: value}
 
-def create_exp(characteristic, nSims, site, my_manifest, not_use_singularity, platform, X):
+def create_exp(characteristic, nSims, site, my_manifest, not_use_singularity, platform, X, iter_n=None):
     task = _create_task(my_manifest, site)
 
     if not not_use_singularity:
-        task.set_sif(manifest.SIF_PATH, platform)
-        #task.set_sif(my_manifest.sif_id.as_posix())
+        #task.set_sif(manifest.SIF_PATH, platform)
+        task.set_sif(my_manifest.sif_id.as_posix())
     builder, exp_name = _create_builder(task,characteristic, nSims, site, X)
     # create experiment from builder
     print("created builder")
-    experiment = Experiment.from_builder(builder, task, name=exp_name)
+    experiment = Experiment.from_builder(builder, task, name=f"{exp_name}_{iter_n}" if iter_n is not None else exp_name)
     print("created experiment")
     return experiment
 
@@ -112,15 +123,16 @@ def _create_task(my_manifest,site):
 
 
 if __name__ == "__main__":
-    # TBD: user should be allowed to specify (override default) erad_path and input_path from command line 
-    # plan = EradicationBambooBuilds.MALARIA_LINUX
-    # print("Retrieving Eradication and schema.json from Bamboo...")
-    # get_model_files( plan, manifest )
+    # import emod_malaria.bootstrap as dtk
+    # import pathlib
+    # import os
+    # dtk.setup(pathlib.Path(manifest.eradication_path).parent)
+    # os.chdir(os.path.dirname(__file__))
     # print("...done.")
 
     parser = argparse.ArgumentParser(description='Process site name')
     parser.add_argument('--site', '-s', type=str, help='site name',
-                        default="test_site")
+                        default="Nanoro")
     parser.add_argument('--nSims', '-n', type=int, help='number of simulations', default=1)
     parser.add_argument('--characteristic', '-c', action='store_true', help='site-characteristic sweeps')
     parser.add_argument('--not_use_singularity', '-i', action='store_true',
@@ -130,6 +142,18 @@ if __name__ == "__main__":
                         help='Comps priority', default=manifest.priority)
     parser.add_argument('--calib_params', '-X', type=str, help='calib parameter set')
     args = parser.parse_args()
-    generate_demographics(site=args.site)
+    #generate_demographics(site=args.site)
+    generate_demographics()
+    param_key = pd.read_csv(sim_dir / "parameter_key.csv")
+    #param_key = pd.read_csv(os.path.join("..", "simulations", "parameter_key.csv"))
+    X = get_initial_samples(param_key, 32)
+    df = pd.DataFrame({'parameter': [], 'unit_value': [], 'emod_value': [], 'type': [], 'param_set': []})
+    i = 1
+    for x in X:
+        a = translate_parameters(param_key, x, i)
+        a['param_set'] = np.repeat(i, len(a))
+        i = i + 1
+        df = pd.concat([df, a])
+    df.to_csv(f"{os.getcwd()}/translated_params.csv")
     submit_sim(site=args.site, nSims=args.nSims, characteristic=args.characteristic, priority=args.priority,
-               not_use_singularity=args.not_use_singularity, X=args.calib_params)
+               not_use_singularity=args.not_use_singularity, X=df, iter_n=0)

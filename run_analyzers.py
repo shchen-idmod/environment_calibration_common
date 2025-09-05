@@ -7,9 +7,12 @@ from idmtools.core.platform_factory import Platform
 # from within environment_calibration_common submodule
 from helpers import get_comps_id_filename, load_coordinator_df
 from analyzers.analyze import analyze_experiment
-# from source 'simulations' directory
-sys.path.append("../simulations")
-import manifest as manifest
+REPO_ROOT = Path(__file__).resolve().parent
+# go up one level to github directory
+sim_dir = REPO_ROOT.parent / "environment_calibration"/"simulations"
+sys.path.append(str(sim_dir))
+import manifest
+
 
 def run_analyzers(site: str, expid: str = None, characteristic: bool = False) -> (bool, str):
     """

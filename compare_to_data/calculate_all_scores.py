@@ -149,7 +149,13 @@ def compare_incidence_shape(site,agebin):
     # find max incidence by year    
     case_df=case_df.merge(case_df.groupby('year')['case'].agg(np.nanmax).reset_index(name='max_incd'), on='year',how='left')
     # normalize monthly incidence so each year maxes at 1
-    case_df['norm_repincd'] = case_df.apply(lambda row: (row['case'] / row['max_incd']), axis=1)
+    # Fixed devided by zero error
+    case_df['norm_repincd'] = case_df['norm_repincd'] = np.divide(
+    case_df['case'].astype(float),
+    case_df['max_incd'].astype(float),
+    out=np.zeros(len(case_df), dtype=float),
+    where=case_df['max_incd'].to_numpy() != 0
+    )
     # get average normalized incidence per month
     rcases = case_df.groupby(['month','site'])['norm_repincd'].agg(np.nanmean).reset_index()
     

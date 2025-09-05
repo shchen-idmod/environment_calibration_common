@@ -1,11 +1,13 @@
 ####################################
 ##### Import required packages #####
 ####################################
-
+import importlib
 ##### Standard packages #####
 import os
 import json
 import itertools
+from pathlib import Path
+
 import pandas as pd
 import warnings
 import sys
@@ -34,10 +36,11 @@ from emodpy_malaria.reporters.builtin import (
 ##### from within environment_calibration_common submodule ##### 
 
 ##### from malaria_vaccdrug_campaigns import add_vaccdrug_campaign ##### 
-# from source 'simulations' directory
-sys.path.append("../simulations")
+REPO_ROOT = Path(__file__).resolve().parent
+# go up one level to github directory
+sim_dir = REPO_ROOT.parent / "environment_calibration"/"simulations"
+sys.path.append(str(sim_dir))
 import manifest
-
 
 ##################################
 ##### EMODpy building blocks #####
@@ -568,7 +571,8 @@ def get_comps_id_filename(site: str, level: int = 0):
         file_name = folder_name / (site + '_analyzers')
     else:
         file_name = folder_name / (site + '_download')
-    return file_name.relative_to(manifest.CURRENT_DIR).as_posix()
+    return os.path.join(manifest.CURRENT_DIR, file_name)
+    #return file_name.relative_to(manifest.CURRENT_DIR).as_posix()
 
 
 def load_coordinator_df(characteristic=False, set_index=True):
@@ -612,9 +616,16 @@ def generate_demographics():
                                                      CrudeRate(float(BR)))
     print("Amending Birth Rate")
     demog.SetBirthRate(CrudeRate(float(BR) * int(population)))
-    with open(f"../simulation_inputs/demographics_files/{site}_demographics.json", "w") as outfile:
-        json.dump(demog.to_dict(), outfile, indent=3, sort_keys=True)
-    print(f"Saved to ../simulation_inputs/demographics_files/{site}_demographics.json")
+
+    outdir = sim_dir / "simulation_inputs" / "demographics_files"
+    outdir.mkdir(parents=True, exist_ok=True)
+
+    outfile = outdir / f"{site}_demographics.json"
+    with outfile.open("w") as f:
+        json.dump(demog.to_dict(), f, indent=3, sort_keys=True)
+    # with open(f"../simulation_inputs/demographics_files/{site}_demographics.json", "w") as outfile:
+    #     json.dump(demog.to_dict(), outfile, indent=3, sort_keys=True)
+    print(f"Saved to {demog.to_dict()}/{outfile}")
     return demog
   
 
@@ -629,10 +640,12 @@ def extract_climate(flatten_temp=True):
     site = coord_df.at['site','value']
     start_yr = int(coord_df.at['climate_start_year','value'])
     length = int(coord_df.at['climate_year_dur','value'])
-    extractdir = '../simulation_inputs/tmp/'
-    outdir = os.path.join('../simulation_inputs/site_climate', site)
-    if not os.path.exists(extractdir):
-        os.makedirs(extractdir)
+    extractdir = sim_dir / "simulation_inputs" / "tmp"
+    extractdir.mkdir(parents=True, exist_ok=True)
+    #extractdir = '../simulation_inputs/tmp/'
+    outdir = sim_dir / "simulation_inputs" /"site_climate"/"site"
+    # if not os.path.exists(extractdir):
+    #     os.makedirs(extractdir)
     site_climate=coord_df.transpose().reset_index()
     site_climate = site_climate[['lon','lat','nodes']]
     #print(site_climate)
@@ -727,7 +740,7 @@ def add_calib_param_func(simulation, calib_params, sets, hab_base = 1e8, const_b
         malaria_config.set_max_larval_capacity(
             simulation.task.config, vdf['species'][r], "WATER_VEGETATION", hab_base * (vdf['fraction'][r] * vdf['water_veg'][r]) * float(X['emod_value'][3])
         )
-    return {'Sample_ID':sets}
+    return {'Sample_ID':sets, 'Temperature_Shift': float(X['emod_value'][0]), 'CONST_Multiplier':float(X['emod_value'][1]), 'TEMPR_Multiplier': float(X['emod_value'][2]), 'WATEV_Multiplier':float(X['emod_value'][3])}
 
 
 def set_climate(config, shift):

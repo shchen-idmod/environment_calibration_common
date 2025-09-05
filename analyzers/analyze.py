@@ -3,6 +3,8 @@
 import argparse
 import os
 import sys
+from pathlib import Path
+
 from idmtools.analysis.analyze_manager import AnalyzeManager
 from idmtools.core import ItemType
 import pandas as pd
@@ -26,9 +28,11 @@ sys.path.append("../")
 from helpers import load_coordinator_df
 
 # from source 'simulations' directory
-sys.path.append("../../simulations")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+# go up one level to github directory
+sim_dir = REPO_ROOT.parent / "environment_calibration"/"simulations"
+sys.path.append(str(sim_dir))
 import manifest
-
 
 def parse_args():
     parser = argparse.ArgumentParser()

@@ -1,3 +1,12 @@
+# installation
+`pip install -e .`  # install environment_calibration_common
+
+`cd to environment_calibration dir`
+
+`pip install -e .`  # install environment_calibration
+
+`pip install idmtools[full] --upgrade --index-url=https://packages.idmod.org/api/pypi/pypi-production/simple`  # upgrade idmtools
+
 # environment_calibration_common
 
 common files 'under the hood' for environment calibration workflow. 

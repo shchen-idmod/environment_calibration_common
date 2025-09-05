@@ -3,6 +3,8 @@
 import os
 import shutil
 import time
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
 import sys
@@ -12,19 +14,23 @@ from translate_parameters import translate_parameters, get_initial_samples
 from run_sims import submit_sim
 from get_eradication import get_eradication
 from compare_to_data.run_full_comparison import compute_scores_across_site
-# from source 'simulations' directory
-sys.path.append("../simulations")
-import manifest as manifest
+REPO_ROOT = Path(__file__).resolve().parent
+# go up one level to github directory
+sim_dir = REPO_ROOT.parent / "environment_calibration"/"simulations"
+sys.path.append(str(sim_dir))
+import manifest
 
 
-def my_func(X,wdir):
+
+def my_func(X, wdir, iter_n=None):
     coord_df=load_coordinator_df()
     site = coord_df.at['site','value']
     sites =[site]
     n_sims = int(coord_df.at['nSims','value'])
     # Supply parameters to X
     get_eradication(manifest.use_local_eradication)
-    param_key=pd.read_csv("parameter_key.csv")
+    param_key = pd.read_csv(sim_dir / "parameter_key.csv")
+    #param_key=pd.read_csv(os.path.join("..", "simulations", "parameter_key.csv"))
     df = pd.DataFrame({'parameter':[], 'unit_value': [], 'emod_value':[], 'type':[], 'param_set':[]})
     i=1
     for x in X:
@@ -36,8 +42,9 @@ def my_func(X,wdir):
   
     for i, my_site in enumerate(sites):
         if os.path.exists(os.path.join(manifest.simulation_output_filepath,my_site)):
-            shutil.rmtree(os.path.join(manifest.simulation_output_filepath,my_site))
-        submit_sim(site=my_site, nSims=n_sims, X=df)
+            pass
+            #shutil.rmtree(os.path.join(manifest.simulation_output_filepath,my_site))
+        submit_sim(site=my_site, nSims=n_sims, X=df, iter_n=iter_n)
       
   
     while True:
@@ -53,7 +60,7 @@ def my_func(X,wdir):
     return(Y)
 
 if __name__ == '__main__':
-    param_key=pd.read_csv("parameter_key.csv")
-    X = get_initial_samples(param_key, 100)
+    param_key=pd.read_csv(os.path.join(sim_dir, "parameter_key.csv"))
+    X = get_initial_samples(param_key, 24)
     X = X[1:5]
-    my_func(X)
+    my_func(X, os.getcwd())

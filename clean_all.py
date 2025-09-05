@@ -3,9 +3,12 @@
 import os
 import re
 import sys
-# from source 'simulations' directory
-sys.path.append("../simulations")
-import manifest as manifest
+from pathlib import Path
+REPO_ROOT = Path(__file__).resolve().parent
+# go up one level to github directory
+sim_dir = REPO_ROOT.parent / "environment_calibration"/"simulations"
+sys.path.append(str(sim_dir))
+import manifest
 
 def clean_analyzers():
     for file in os.listdir(manifest.CURRENT_DIR):
@@ -20,7 +23,7 @@ def clean_logs():
 def clean_COMPS_ID():
     COMPS_ID_dir = manifest.CURRENT_DIR / "COMPS_ID"
     for file in os.listdir(COMPS_ID_dir):
-        if 'version.txt' in file:
+        if 'version.txt' in file or 'sif.id' in file or 'sif_stage.id' in file:
             continue
         os.remove(os.path.join(COMPS_ID_dir,file))      
 

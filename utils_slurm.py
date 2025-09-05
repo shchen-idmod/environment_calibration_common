@@ -11,10 +11,13 @@ from COMPS import AuthManager
 from COMPS.Data import QueryCriteria, Simulation
 from idmtools.core import ItemType
 from idmtools.entities.iplatform import IPlatform
-from idmtools_platform_slurm.slurm_operations.operations_interface import SlurmOperations
-# from source 'simulations' directory
-sys.path.append("../simulations")
+#from idmtools_platform_slurm.slurm_operations.operations_interface import SlurmOperations
+REPO_ROOT = Path(__file__).resolve().parent
+# go up one level to github directory
+sim_dir = REPO_ROOT.parent / "environment_calibration"/"simulations"
+sys.path.append(str(sim_dir))
 import manifest
+
 
 
 def _get_serialized_filenames(num_cores, timesteps):

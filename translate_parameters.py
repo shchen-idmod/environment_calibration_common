@@ -1,12 +1,21 @@
 ##### Import required packages #####
 # standard packages
+import os
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
-
+REPO_ROOT = Path(__file__).resolve().parent
+# go up one level to github directory
+sim_dir = REPO_ROOT.parent / "environment_calibration"/"simulations"
+sys.path.append(str(sim_dir))
 #### Read in Parameter Key
+import importlib.resources as res
 key_path = 'parameter_key.csv'
-parameter_key = pd.read_csv(key_path)
-
+#parameter_key = pd.read_csv(os.path.join("..", "simulations", key_path))
+#with res.path(str(sim_dir), "parameter_key.csv") as p:
+parameter_key = pd.read_csv(sim_dir/key_path)
 #### Define Parameter Translator
 
 def translate_parameters(key, guesses, ps_id):
@@ -116,7 +125,7 @@ if __name__ == '__main__':
     size = 10
     #initial_samples = get_initial_samples(parameter_key, size)
     #print(initial_samples)
-    param_key=pd.read_csv("parameter_key.csv")
+    param_key=pd.read_csv(os.path.join("..", "simulations", "parameter_key.csv"))
     x = [0,0.01,0.05,0.1,0.2,0.25,0.5,0.75,0.9,1.0]
     for i in range(len(x)):
         param_guess=[x[i]]*4

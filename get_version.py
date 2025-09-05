@@ -7,9 +7,12 @@ import sys
 from importlib.metadata import version
 from idmtools.core.platform_factory import Platform
 from idmtools.core import ItemType
-# from source 'simulations' directory
-sys.path.append("../simulations")
+REPO_ROOT = Path(__file__).resolve().parent
+# go up one level to github directory
+sim_dir = REPO_ROOT.parent / "environment_calibration"/"simulations"
+sys.path.append(str(sim_dir))
 import manifest
+
 
 
 def re_search(regex, line):

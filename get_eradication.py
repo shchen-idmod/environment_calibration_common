@@ -1,14 +1,17 @@
 ##### Import required packages #####
 # standard packages
 import argparse
-import pathlib
 import shutil
 import os
 import sys
+from pathlib import Path
 import emod_malaria.bootstrap as dtk
-# from source 'simulations' directory
-sys.path.append("../simulations")
-import manifest as manifest
+REPO_ROOT = Path(__file__).resolve().parent
+# go up one level to github directory
+sim_dir = REPO_ROOT.parent / "environment_calibration"/"simulations"
+sys.path.append(str(sim_dir))
+import manifest
+
 
 
 def get_eradication(use_local_eradication, my_manifest=manifest):
@@ -18,7 +21,7 @@ def get_eradication(use_local_eradication, my_manifest=manifest):
     if not use_local_eradication:
         if not os.path.exists(manifest.DOWNLOAD_DIR):
             os.makedirs(manifest.DOWNLOAD_DIR)
-        era_folder = pathlib.Path(my_manifest.eradication_path).parent
+        era_folder = Path(my_manifest.eradication_path).parent
         shutil.copytree(era_folder, era_folder.parent / "Old_Eradication", dirs_exist_ok=True)
         msg.append(f"Copying old Eradication in local folder to : {era_folder.parent / 'Old_Eradication'}.\n")
         dtk.setup(era_folder)

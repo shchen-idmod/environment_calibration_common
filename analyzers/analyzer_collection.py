@@ -74,6 +74,7 @@ class MonthlyIncidenceAnalyzer(IAnalyzer):
             return
 
         adf = pd.concat(selected).reset_index(drop=True)
+        os.makedirs(self.working_dir, exist_ok=True)
         adf.to_csv(
             (os.path.join(self.working_dir, "ClinicalIncidence_monthly.csv")),
             index=False,
@@ -150,6 +151,7 @@ class MonthlyPfPRAnalyzer(IAnalyzer):
             return
 
         adf = pd.concat(selected).reset_index(drop=True)
+        os.makedirs(self.working_dir, exist_ok=True)
         adf.to_csv(
             (os.path.join(self.working_dir, "PfPR_monthly.csv")),
             index=False,
@@ -230,6 +232,7 @@ class AnnualPfPRAnalyzer(IAnalyzer):
             return
 
         adf = pd.concat(selected).reset_index(drop=True)
+        os.makedirs(self.working_dir, exist_ok=True)
         adf.to_csv(
             (os.path.join(self.working_dir, "PfPR_annual.csv")),
             index=False,
@@ -309,6 +312,7 @@ class AnnualIncidenceAnalyzer(IAnalyzer):
             return
 
         adf = pd.concat(selected).reset_index(drop=True)
+        os.makedirs(self.working_dir, exist_ok=True)
         adf.to_csv(
             (os.path.join(self.working_dir, "ClinicalIncidence_annual.csv")),
             index=False,
@@ -349,6 +353,7 @@ class EventReporterAnalyzer(IAnalyzer):
             return
 
         adf = pd.concat(selected).reset_index(drop=True)
+        os.makedirs(self.working_dir, exist_ok=True)
         adf.to_csv(
             (os.path.join(self.working_dir, "".join((self.output_filename,".csv")))),
             index=False,
@@ -391,6 +396,7 @@ class EventReporterSummaryAnalyzer(IAnalyzer):
             return
 
         adf = pd.concat(selected).reset_index(drop=True)
+        os.makedirs(self.working_dir, exist_ok=True)
         adf.to_csv(
             (os.path.join(self.working_dir, "".join((self.output_filename,".csv")))),
             index=False,
@@ -428,6 +434,7 @@ class NodeDemographicsAnalyzer(IAnalyzer):
             return
 
         adf = pd.concat(selected).reset_index(drop=True)
+        os.makedirs(self.working_dir, exist_ok=True)
         adf.to_csv(
             (os.path.join(self.working_dir, "".join((self.output_filename,".csv")))),
             index=False,
@@ -465,6 +472,7 @@ class VectorStatsAnalyzer(IAnalyzer):
             return
 
         adf = pd.concat(selected).reset_index(drop=True)
+        os.makedirs(self.working_dir, exist_ok=True)
         adf.to_csv(
             (os.path.join(self.working_dir, "VectorStats.csv")),
             index=False,
@@ -513,6 +521,7 @@ class InsetChartAnalyzer(IAnalyzer):
             return
 
         adf = pd.concat(selected).reset_index(drop=True)
+        os.makedirs(self.working_dir, exist_ok=True)
         adf.to_csv(
             (os.path.join(self.working_dir, "InsetChart.csv")),
             index=False,
@@ -559,6 +568,7 @@ class PCRAnalyzer(IAnalyzer):
             return
 
         adf = pd.concat(selected).reset_index(drop=True)
+        os.makedirs(self.working_dir, exist_ok=True)
         adf.to_csv(
             (os.path.join(self.working_dir, "InsetChart_PCR.csv")),
             index=False,
@@ -606,6 +616,7 @@ class EIRAnalyzer(IAnalyzer):
             return
 
         adf = pd.concat(selected).reset_index(drop=True)
+        os.makedirs(self.working_dir, exist_ok=True)
         adf.to_csv(
             (os.path.join(self.working_dir, "InsetChart_EIR.csv")),
             index=False,
