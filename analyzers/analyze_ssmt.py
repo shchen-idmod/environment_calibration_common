@@ -116,12 +116,12 @@ def analyze_experiment(platform, expid, wdir):
                                 analyzers_args= analyzers_args,
                                 analysis_name=wi_name,
                                 extra_args=dict(partial_analyze_ok=True))
-    #analysis.analyze()
-    #wi = analysis.get_work_item()
+    analysis.analyze()
+    wi = analysis.get_work_item()
     #wi = platform.get_item("c48190af-f888-f011-9f19-b88303912b51", ItemType.WORKFLOW_ITEM)
     # wi = platform.get_item("f3e00bd4-5d64-f011-9f17-b88303912b51", item_type=ItemType.WORKFLOW_ITEM)  #calculon
-    wi = platform.get_item("561b6ae1-868a-f011-9313-f0921c167864",
-                            item_type=ItemType.WORKFLOW_ITEM)  # slurmstage
+    # wi = platform.get_item("561b6ae1-868a-f011-9313-f0921c167864",
+    #                         item_type=ItemType.WORKFLOW_ITEM)  # slurmstage
     # remove any existing output from previous runs before downloading
     shutil.rmtree(Path(wdir), ignore_errors=True)
     # download the output files from workitem to local wdir dir

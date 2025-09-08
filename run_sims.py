@@ -43,9 +43,9 @@ def submit_sim(site=None, nSims=1, characteristic=False, priority=manifest.prior
     experiment = create_exp(characteristic, nSims, site, my_manifest, not_use_singularity,platform, X, iter_n)
 
     # The last step is to call run() on the ExperimentManager to run the simulations.
-    # experiment.run(wait_until_done=True, platform=platform)
+    experiment.run(wait_until_done=True, platform=platform)
     #experiment = platform.get_item("71b57bc4-f188-f011-9f19-b88303912b51", ItemType.EXPERIMENT)   #calculon
-    experiment = platform.get_item("9d901574-818a-f011-9313-f0921c167864", ItemType.EXPERIMENT)  # slurmstage
+    #experiment = platform.get_item("9d901574-818a-f011-9313-f0921c167864", ItemType.EXPERIMENT)  # slurmstage
     # Additional step to schedule analyzer to run after simulation finished running
     #submit_scheduled_analyzer(experiment, platform, site, analyzer_script='../environment_calibration_common/run_analyzers.py', mem=60000) #, mem=10000)
     run_analyzers(platform, site,experiment.id)
